@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Игроки — Dota Stats</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    :root{
+      --bg:#0B0F14;--bg2:#0E1117;--bg3:#111520;
+      --card:rgba(255,255,255,0.028);--border:rgba(255,255,255,0.06);--border-hi:rgba(91,124,255,0.35);
+      --p1:#5B7CFF;--p2:#7A5CFF;--grad:linear-gradient(135deg,#5B7CFF 0%,#7A5CFF 100%);
+      --green:#4CAF50;--red:#ef5350;--gold:#e8c96d;--orange:#FF9800;
+      --text:#EEF2FF;--muted:#6B7DB3;--dim:#2A3352;
+      --glow-sm:0 0 18px rgba(91,124,255,0.28);
+      --radius-sm:12px;--radius-md:20px;
+    }
+    body{background:var(--bg);color:var(--text);font-family:'Inter',system-ui,sans-serif;min-height:100vh;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+    body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse 80% 50% at 10% -10%,rgba(91,124,255,0.1) 0%,transparent 60%),radial-gradient(ellipse 60% 40% at 90% 10%,rgba(122,92,255,0.08) 0%,transparent 55%);pointer-events:none;z-index:0}
+    ::-webkit-scrollbar{width:4px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:rgba(91,124,255,0.3);border-radius:2px}
+    .container{max-width:1100px;margin:0 auto;padding:0 24px}
+    .hidden{display:none!important}
+
+    /* NAV */
+    .navbar{position:fixed;top:0;left:0;right:0;z-index:1000;padding:0 32px;height:64px;display:flex;align-items:center;justify-content:space-between;background:rgba(11,15,20,0.85);backdrop-filter:blur(20px);border-bottom:1px solid var(--border)}
+    .nav-logo{display:flex;align-items:center;gap:10px;text-decoration:none}
+    .nav-logo-icon{width:32px;height:32px;background:var(--grad);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:900;color:#fff;box-shadow:var(--glow-sm)}
+    .nav-logo-text{font-size:14px;font-weight:700;color:var(--text)}.nav-logo-text span{color:var(--p1)}
+    .nav-links{display:flex;align-items:center;gap:2px;list-style:none}
+    .nav-links a{padding:6px 13px;font-size:13px;font-weight:500;color:var(--muted);text-decoration:none;border-radius:10px;transition:all .2s}
+    .nav-links a:hover{color:var(--text);background:rgba(255,255,255,0.05)}
+    .nav-links a.active{color:var(--p1);background:rgba(91,124,255,0.1)}
+
+    /* PAGE */
+    .page{position:relative;z-index:1;padding-top:88px;padding-bottom:60px}
+
+    /* SEARCH HERO SECTION */
+    .search-section{text-align:center;padding:48px 0 40px}
+    .page-badge{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;background:rgba(91,124,255,0.1);border:1px solid rgba(91,124,255,0.25);border-radius:100px;font-size:11px;font-weight:600;letter-spacing:1px;color:var(--p1);text-transform:uppercase;margin-bottom:16px}
+    .page-badge::before{content:'';width:5px;height:5px;background:var(--p1);border-radius:50%;box-shadow:0 0 6px var(--p1);animation:pulse 2s ease-in-out infinite}
+    @keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(.8)}}
+    .page-title{font-size:36px;font-weight:800;letter-spacing:-1px;margin-bottom:8px}
+    .page-title span{background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+    .page-sub{font-size:14px;color:var(--muted);margin-bottom:32px}
+
+    .big-search-wrap{position:relative;max-width:560px;margin:0 auto}
+    .big-search-icon{position:absolute;left:16px;top:50%;transform:translateY(-50%);color:var(--muted);width:18px;height:18px}
+    .big-search{width:100%;padding:14px 16px 14px 48px;background:rgba(255,255,255,0.05);border:1px solid rgba(91,124,255,0.25);border-radius:var(--radius-md);font-family:'Inter',sans-serif;font-size:15px;color:var(--text);outline:none;transition:border-color .2s,box-shadow .2s;box-shadow:0 0 0 0 rgba(91,124,255,0)}
+    .big-search::placeholder{color:var(--muted)}
+    .big-search:focus{border-color:rgba(91,124,255,.5);box-shadow:0 0 0 4px rgba(91,124,255,.08),var(--glow-sm)}
+    .search-hint{font-size:12px;color:var(--dim);margin-top:10px}
+
+    /* PRO PLAYER QUICK LINKS */
+    .quick-section{margin-bottom:40px}
+    .quick-title{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:12px}
+    .quick-grid{display:flex;gap:8px;flex-wrap:wrap}
+    .quick-btn{padding:7px 16px;border-radius:10px;font-size:12px;font-weight:600;cursor:pointer;background:rgba(255,255,255,.04);border:1px solid var(--border);color:var(--muted);transition:all .2s;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+    .quick-btn:hover{color:var(--text);border-color:rgba(91,124,255,.3);background:rgba(91,124,255,.08)}
+    .quick-btn-avatar{width:18px;height:18px;border-radius:50%;background:var(--dim);object-fit:cover}
+
+    /* PROFILE SECTION */
+    .profile-section{display:none}
+
+    /* Profile header */
+    .profile-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-md);padding:24px 28px;margin-bottom:20px;display:flex;align-items:center;gap:20px}
+    .profile-avatar{width:72px;height:72px;border-radius:16px;object-fit:cover;border:2px solid rgba(91,124,255,.25);flex-shrink:0}
+    .profile-avatar-placeholder{width:72px;height:72px;border-radius:16px;background:var(--bg3);border:2px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:28px;flex-shrink:0}
+    .profile-info{flex:1}
+    .profile-name{font-size:22px;font-weight:800;letter-spacing:-0.3px}
+    .profile-rank{font-size:12px;color:var(--muted);margin-top:4px}
+    .profile-meta{display:flex;align-items:center;gap:16px;margin-top:8px;flex-wrap:wrap}
+    .profile-meta-item{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:4px}
+    .profile-meta-item strong{color:var(--text);font-weight:700}
+    .profile-steamlink{margin-left:auto;padding:8px 18px;border-radius:10px;font-size:13px;font-weight:600;color:var(--p1);background:rgba(91,124,255,.1);border:1px solid rgba(91,124,255,.25);text-decoration:none;transition:all .2s;flex-shrink:0}
+    .profile-steamlink:hover{background:rgba(91,124,255,.18)}
+
+    /* Stats row */
+    .stats-row{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:20px}
+    .stat-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-sm);padding:16px 18px;text-align:center}
+    .stat-label{font-size:10px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:5px}
+    .stat-value{font-size:20px;font-weight:800}
+    .stat-sub{font-size:10px;color:var(--muted);margin-top:2px}
+    .val-green{color:var(--green)}.val-red{color:var(--red)}.val-blue{color:var(--p1)}.val-gold{color:var(--gold)}
+
+    /* Tabs */
+    .tabs{display:flex;gap:0;border-bottom:1px solid var(--border);margin-bottom:20px}
+    .tab-btn{padding:10px 20px;font-size:13px;font-weight:600;color:var(--muted);background:none;border:none;border-bottom:2px solid transparent;cursor:pointer;transition:all .2s;margin-bottom:-1px}
+    .tab-btn:hover{color:var(--text)}
+    .tab-btn.active{color:var(--p1);border-bottom-color:var(--p1)}
+
+    /* Section */
+    .section{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-md);overflow:hidden;margin-bottom:16px}
+    .section-head{padding:14px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+    .section-title{font-size:13px;font-weight:700}
+    .section-sub{font-size:11px;color:var(--muted)}
+
+    /* Match history */
+    table{width:100%;border-collapse:collapse}
+    thead th{padding:10px 16px;text-align:left;font-size:10px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;border-bottom:1px solid var(--border);white-space:nowrap}
+    tbody tr{border-bottom:1px solid rgba(255,255,255,.03);transition:background .15s}
+    tbody tr:last-child{border-bottom:none}
+    tbody tr:hover{background:rgba(91,124,255,.04)}
+    td{padding:10px 16px;font-size:12px;vertical-align:middle}
+    .win-dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px}
+    .won{background:var(--green);box-shadow:0 0 5px rgba(76,175,80,.5)}
+    .lost{background:var(--red);box-shadow:0 0 5px rgba(239,83,80,.4)}
+    .hero-cell{display:flex;align-items:center;gap:8px}
+    .mini-img{width:42px;height:24px;border-radius:4px;object-fit:cover;object-position:center 15%;flex-shrink:0;background:var(--bg3)}
+    .kda-cell{font-weight:700}
+    .kda-good{color:var(--green)}.kda-mid{color:var(--text)}.kda-bad{color:var(--red)}
+    .match-id{font-size:10px;color:var(--dim)}
+    .duration-cell{color:var(--muted)}
+
+    /* Hero stats */
+    .hero-stats-list{display:flex;flex-direction:column;gap:0}
+    .hero-stat-row{display:flex;align-items:center;gap:10px;padding:9px 20px;border-bottom:1px solid rgba(255,255,255,.03)}
+    .hero-stat-row:last-child{border-bottom:none}
+    .hs-rank{width:24px;font-size:11px;color:var(--dim);text-align:right;flex-shrink:0}
+    .hs-img{width:42px;height:24px;border-radius:4px;object-fit:cover;object-position:center 15%;flex-shrink:0;background:var(--bg3)}
+    .hs-name{flex:1;font-size:13px;font-weight:600}
+    .hs-games{font-size:12px;color:var(--muted);width:70px;text-align:right}
+    .hs-wr{font-size:13px;font-weight:700;width:50px;text-align:right}
+    .hs-bar-bg{width:70px;height:4px;background:rgba(255,255,255,.06);border-radius:2px;overflow:hidden;flex-shrink:0}
+    .hs-bar{height:100%;border-radius:2px}
+
+    /* State */
+    .state-wrap{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:60px 20px;gap:14px}
+    .state-dots{display:flex;gap:7px}
+    .state-dot{width:8px;height:8px;border-radius:50%;background:rgba(91,124,255,.3);animation:dotP 1.4s ease-in-out infinite}
+    .state-dot:nth-child(2){animation-delay:.2s}.state-dot:nth-child(3){animation-delay:.4s}
+    @keyframes dotP{0%,100%{transform:scale(.6);background:rgba(91,124,255,.2)}50%{transform:scale(1);background:rgba(91,124,255,.8)}}
+    .state-text{font-size:12px;font-weight:600;color:var(--muted);letter-spacing:.5px;text-transform:uppercase}
+
+    @media(max-width:800px){
+      .stats-row{grid-template-columns:repeat(3,1fr)}
+      .nav-links li:nth-child(n+4){display:none}
+    }
+    @media(max-width:600px){
+      .stats-row{grid-template-columns:1fr 1fr}
+      .navbar{padding:0 16px}.container{padding:0 16px}
+      .page-title{font-size:26px}
+    }
+  </style>
+</head>
+<body>
+
+<nav class="navbar">
+  <a href="stats.html" class="nav-logo">
+    <div class="nav-logo-icon">D</div>
+    <div class="nav-logo-text">Dota<span>Stats</span></div>
+  </a>
+  <ul class="nav-links">
+    <li><a href="index.html">Рулетка</a></li>
+    <li><a href="stats.html">Обзор</a></li>
+    <li><a href="heroes.html">Герои</a></li>
+    <li><a href="players.html" class="active">Игроки</a></li>
+    <li><a href="counters.html">Контрпики</a></li>
+    <li><a href="buildlab.html">Build Lab</a></li>
+  </ul>
+</nav>
+
+<div class="page">
+  <div class="container">
+
+    <!-- Search section -->
+    <div class="search-section">
+      <span class="page-badge">OpenDota API</span>
+      <h1 class="page-title">Профиль <span>Игрока</span></h1>
+      <p class="page-sub">Введи Steam ID или 32-битный account ID чтобы посмотреть статистику</p>
+      <div class="big-search-wrap">
+        <svg class="big-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        <input class="big-search" id="playerSearch" placeholder="Steam ID или Account ID…" autocomplete="off" spellcheck="false">
+      </div>
+      <p class="search-hint">Например: 76561198xxxxxxxxx или 123456789 · Нажми Enter для поиска</p>
+    </div>
+
+    <!-- Famous players quick access -->
+    <div class="quick-section">
+      <div class="quick-title">Известные игроки</div>
+      <div class="quick-grid" id="proPlayersGrid">
+        <!-- populated by JS -->
+      </div>
+    </div>
+
+    <!-- Profile section (hidden until search) -->
+    <div class="profile-section" id="profileSection">
+
+      <div id="profileLoading" class="state-wrap">
+        <div class="state-dots"><div class="state-dot"></div><div class="state-dot"></div><div class="state-dot"></div></div>
+        <div class="state-text">Загрузка профиля…</div>
+      </div>
+
+      <div id="profileContent" class="hidden">
+        <!-- filled by JS -->
+      </div>
+
+    </div>
+
+  </div>
+</div>
+
+<script>
+'use strict';
+const HERO_CDN = 'https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/';
+const API      = 'https://api.opendota.com/api';
+const TTL      = 30 * 60 * 1000; // 30min for player data
+const TTL_LONG = 3 * 60 * 60 * 1000;
+
+function lsGet(k,ttl=TTL){try{const r=localStorage.getItem(k);if(!r)return null;const{d,t}=JSON.parse(r);if(Date.now()-t>ttl){localStorage.removeItem(k);return null}return d}catch{return null}}
+function lsSet(k,d){try{localStorage.setItem(k,JSON.stringify({d,t:Date.now()}))}catch{}}
+async function apiFetch(url,cacheKey,ttl=TTL){const c=lsGet(cacheKey,ttl);if(c)return c;const r=await fetch(url);if(!r.ok)throw new Error(r.status);const d=await r.json();lsSet(cacheKey,d);return d}
+
+function fmtNum(n){if(n>=1000)return(n/1000).toFixed(1)+'k';return String(n||0)}
+function fmtPct(n){return(n||0).toFixed(1)+'%'}
+function kdaColor(k){return k>=4?'kda-good':k>=2?'kda-mid':'kda-bad'}
+function wrColor(w){return w>=55?'val-green':w>=45?'':'val-red'}
+function heroSlug(h){return(h.name||'').replace('npc_dota_hero_','')}
+function secToMin(s){const m=Math.floor(s/60);const sec=s%60;return`${m}:${sec<10?'0':''}${sec}`}
+
+// ── Heroes map (for name/image lookup) ───────────────────────────
+let heroesMap = {};
+async function loadHeroesMap() {
+  const cached = lsGet('pm_heroes_v2', TTL_LONG);
+  if (cached) { cached.forEach(h=>heroesMap[h.id]=h); return; }
+  const data = await fetch(`${API}/heroes`).then(r=>r.json());
+  data.forEach(h=>heroesMap[h.id]=h);
+  lsSet('pm_heroes_v2', data);
+}
+
+// Convert Steam ID 64 → 32
+function steam64to32(id64) {
+  const n = BigInt(id64);
+  return String(n - BigInt('76561197960265728'));
+}
+
+function parseInput(val) {
+  val = val.trim();
+  if (/^7656119\d{10}$/.test(val)) return steam64to32(val);
+  if (/^\d{6,12}$/.test(val)) return val;
+  return null;
+}
+
+// ── Known pros for quick buttons ─────────────────────────────────
+const PROS = [
+  { name:'Miracle-',   id:'105248644' },
+  { name:'Invoker',    id:'311360822' },
+  { name:'Nisha',      id:'316050292' },
+  { name:'Yatoro',     id:'321580662' },
+  { name:'Puppey',     id:'87278757'  },
+];
+
+function renderProButtons() {
+  const grid = document.getElementById('proPlayersGrid');
+  grid.innerHTML = PROS.map(p => `
+    <button class="quick-btn" onclick="lookupPlayer('${p.id}')">
+      ${p.name}
+    </button>
+  `).join('');
+}
+
+// ── Load + Render player ──────────────────────────────────────────
+async function lookupPlayer(accountId) {
+  const sec = document.getElementById('profileSection');
+  const load = document.getElementById('profileLoading');
+  const cont = document.getElementById('profileContent');
+  sec.style.display = 'block';
+  load.style.display = 'flex';
+  cont.classList.add('hidden');
+
+  try {
+    await loadHeroesMap();
+    const [profile, wl, heroes, recentMatches, totals] = await Promise.all([
+      apiFetch(`${API}/players/${accountId}`,               `pm_profile_${accountId}`),
+      apiFetch(`${API}/players/${accountId}/wl`,            `pm_wl_${accountId}`),
+      apiFetch(`${API}/players/${accountId}/heroes`,        `pm_heroes_${accountId}`),
+      apiFetch(`${API}/players/${accountId}/recentMatches`, `pm_recent_${accountId}`),
+      apiFetch(`${API}/players/${accountId}/totals`,        `pm_totals_${accountId}`),
+    ]);
+
+    renderProfile(accountId, profile, wl, heroes, recentMatches, totals);
+    load.style.display = 'none';
+    cont.classList.remove('hidden');
+  } catch(e) {
+    load.innerHTML = `<div class="state-text" style="color:var(--red)">Игрок не найден или профиль закрыт</div>`;
+  }
+}
+
+function renderProfile(accountId, profile, wl, heroes, recentMatches, totals) {
+  const p     = profile.profile || {};
+  const wins  = wl.win  || 0;
+  const losses= wl.lose || 0;
+  const total = wins + losses;
+  const wr    = total > 0 ? wins/total*100 : 0;
+
+  const avatarHtml = p.avatarfull
+    ? `<img class="profile-avatar" src="${p.avatarfull}" alt="avatar" onerror="this.style.display='none'">`
+    : `<div class="profile-avatar-placeholder">🎮</div>`;
+
+  // totals: array of {field, n, sum}
+  const totMap = {};
+  (totals||[]).forEach(t=>totMap[t.field]=t);
+  const avgKills  = total>0 ? ((totMap.kills?.sum||0)/total) : 0;
+  const avgDeaths = total>0 ? ((totMap.deaths?.sum||0)/total) : 0;
+  const avgAssist = total>0 ? ((totMap.assists?.sum||0)/total) : 0;
+  const kda       = avgDeaths > 0 ? (avgKills+avgAssist)/avgDeaths : avgKills+avgAssist;
+  const avgGpm    = total>0 ? ((totMap.gold_per_min?.sum||0)/total) : 0;
+  const avgXpm    = total>0 ? ((totMap.xp_per_min?.sum||0)/total) : 0;
+  const avgLh     = total>0 ? ((totMap.last_hits?.sum||0)/total) : 0;
+
+  // Heroes sort by games
+  const topHeroes = [...heroes].sort((a,b)=>b.games-a.games).slice(0,15);
+
+  const mmr = profile.mmr_estimate?.estimate || p.competitive_rank || null;
+
+  const cont = document.getElementById('profileContent');
+  cont.innerHTML = `
+    <!-- Profile card -->
+    <div class="profile-card">
+      ${avatarHtml}
+      <div class="profile-info">
+        <div class="profile-name">${p.personaname || 'Анонимный игрок'}</div>
+        <div class="profile-rank">${mmr ? `~${mmr} MMR` : 'MMR неизвестен'}</div>
+        <div class="profile-meta">
+          <div class="profile-meta-item"><strong>${wins}</strong>&nbsp;побед</div>
+          <div class="profile-meta-item"><strong>${losses}</strong>&nbsp;поражений</div>
+          <div class="profile-meta-item"><strong>${fmtPct(wr)}</strong>&nbsp;WR</div>
+          <div class="profile-meta-item">Account ID:&nbsp;<strong>${accountId}</strong></div>
+        </div>
+      </div>
+      ${p.profileurl ? `<a class="profile-steamlink" href="${p.profileurl}" target="_blank" rel="noopener">Steam ↗</a>` : ''}
+    </div>
+
+    <!-- Stats row -->
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-label">Всего матчей</div>
+        <div class="stat-value val-blue">${total}</div>
+        <div class="stat-sub">${wins}В / ${losses}П</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Винрейт</div>
+        <div class="stat-value ${wrColor(wr)}">${fmtPct(wr)}</div>
+        <div class="stat-sub">последние матчи</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Средний KDA</div>
+        <div class="stat-value ${kda>=3?'val-green':kda>=1.5?'':'val-red'}">${kda.toFixed(2)}</div>
+        <div class="stat-sub">${avgKills.toFixed(1)} / ${avgDeaths.toFixed(1)} / ${avgAssist.toFixed(1)}</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Ср. GPM</div>
+        <div class="stat-value val-gold">${Math.round(avgGpm)}</div>
+        <div class="stat-sub">золото/мин</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Ср. XPM</div>
+        <div class="stat-value">${Math.round(avgXpm)}</div>
+        <div class="stat-sub">опыт/мин</div>
+      </div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="matches">Последние матчи</button>
+      <button class="tab-btn" data-tab="heroes">Герои</button>
+    </div>
+
+    <!-- Matches tab -->
+    <div id="tab-matches">
+      <div class="section">
+        <div class="section-head">
+          <div class="section-title">Последние матчи</div>
+          <div class="section-sub">${recentMatches.length} матчей</div>
+        </div>
+        <table>
+          <thead><tr>
+            <th>Результат</th>
+            <th>Герой</th>
+            <th>K/D/A</th>
+            <th>GPM</th>
+            <th>XPM</th>
+            <th>CS</th>
+            <th>Длина</th>
+            <th>Match ID</th>
+          </tr></thead>
+          <tbody>
+            ${recentMatches.map(m => {
+              const h = heroesMap[m.hero_id];
+              const sl = h ? heroSlug(h) : null;
+              const won = (m.player_slot < 128) === (m.radiant_win);
+              const k=m.kills||0,d=m.deaths||0,a=m.assists||0;
+              const kdaV = d>0?(k+a)/d:(k+a);
+              const dur = secToMin(m.duration||0);
+              return `<tr>
+                <td><span class="win-dot ${won?'won':'lost'}"></span><span style="font-weight:600;color:${won?'var(--green)':'var(--red)'}">${won?'Победа':'Поражение'}</span></td>
+                <td>
+                  <div class="hero-cell">
+                    ${sl?`<img class="mini-img" src="${HERO_CDN+sl+'.png'}" loading="lazy" onerror="this.style.opacity='.1'">`:'<div class="mini-img"></div>'}
+                    <span>${h?h.localized_name:'Неизвестен'}</span>
+                  </div>
+                </td>
+                <td class="kda-cell ${kdaColor(kdaV)}">${k}/${d}/${a}</td>
+                <td style="color:var(--gold)">${m.gold_per_min||0}</td>
+                <td style="color:var(--muted)">${m.xp_per_min||0}</td>
+                <td style="color:var(--muted)">${m.last_hits||0}</td>
+                <td class="duration-cell">${dur}</td>
+                <td class="match-id">${m.match_id}</td>
+              </tr>`;
+            }).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Heroes tab -->
+    <div id="tab-heroes" class="hidden">
+      <div class="section">
+        <div class="section-head">
+          <div class="section-title">Топ герои</div>
+          <div class="section-sub">по количеству игр</div>
+        </div>
+        <div class="hero-stats-list">
+          ${topHeroes.map((entry,i)=>{
+            const h = heroesMap[entry.hero_id];
+            if(!h) return '';
+            const sl = heroSlug(h);
+            const wr = entry.games>0 ? entry.win/entry.games*100 : 0;
+            const barPct = Math.round(Math.min(100,Math.max(0,(wr-40)/20*100)));
+            return `<div class="hero-stat-row">
+              <span class="hs-rank">${i+1}</span>
+              <img class="hs-img" src="${HERO_CDN+sl+'.png'}" loading="lazy" onerror="this.style.opacity='.1'">
+              <span class="hs-name">${h.localized_name}</span>
+              <span class="hs-games">${entry.games} игр</span>
+              <span class="hs-wr" style="color:${wr>=52?'var(--green)':wr>=48?'var(--p1)':'var(--red)'}">${fmtPct(wr)}</span>
+              <div class="hs-bar-bg"><div class="hs-bar" style="width:${barPct}%;background:${wr>=52?'var(--green)':wr>=48?'var(--grad)':'var(--red)'}"></div></div>
+            </div>`;
+          }).join('')}
+        </div>
+      </div>
+    </div>
+  `;
+
+  // Tab switching
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+      ['matches','heroes'].forEach(t=>{
+        const el = document.getElementById(`tab-${t}`);
+        if(el) el.classList.toggle('hidden', t!==btn.dataset.tab);
+      });
+    });
+  });
+}
+
+// ── Search ────────────────────────────────────────────────────────
+document.getElementById('playerSearch').addEventListener('keydown', e => {
+  if (e.key !== 'Enter') return;
+  const id = parseInput(e.target.value);
+  if (!id) {
+    e.target.style.borderColor = 'rgba(239,83,80,.5)';
+    setTimeout(()=>e.target.style.borderColor='',1500);
+    return;
+  }
+  lookupPlayer(id);
+});
+
+// ── Check URL params ──────────────────────────────────────────────
+const params = new URLSearchParams(location.search);
+const pid = params.get('id');
+if (pid) lookupPlayer(pid);
+
+renderProButtons();
+</script>
+</body>
+</html>

@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Контрпики — Dota Roulette</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg:         #020205;
+      --bg2:        #07070f;
+      --bg3:        #0c0c18;
+      --surface:    rgba(255,255,255,0.025);
+      --glass:      rgba(255,255,255,0.03);
+      --border:     rgba(255,255,255,0.07);
+      --border-hi:  rgba(255,255,255,0.22);
+      --accent:     #ffffff;
+      --gold:       #e8c96d;
+      --gold-dim:   rgba(232,201,109,0.18);
+      --green:      #66bb6a;
+      --green-dim:  rgba(102,187,106,0.12);
+      --red:        #ef5350;
+      --red-dim:    rgba(239,83,80,0.12);
+      --str:  #ef5350; --agi: #66bb6a; --int: #42a5f5; --uni: #ba68c8;
+      --text:   #e2e8f0;
+      --muted:  #6b7a8d;
+      --dim:    #2e3847;
+      --font-display: 'Orbitron', sans-serif;
+      --font-body:    'Space Grotesk', sans-serif;
+    }
+
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-body);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: '';
+      position: fixed; inset: 0; pointer-events: none; z-index: 0;
+      background:
+        radial-gradient(ellipse 60% 40% at 20% 0%, rgba(255,255,255,0.014) 0%, transparent 70%),
+        radial-gradient(ellipse 50% 30% at 80% 5%, rgba(180,140,255,0.012) 0%, transparent 65%),
+        radial-gradient(ellipse 40% 25% at 50% 100%, rgba(255,200,100,0.008) 0%, transparent 55%);
+    }
+
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 2px; }
+
+    .hidden { display: none !important; }
+
+    /* ── NAV ─────────────────────────────────────────────── */
+    .c-nav {
+      position: sticky; top: 0; z-index: 200;
+      height: 56px;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 24px;
+      background: rgba(2,2,5,0.92);
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(20px);
+    }
+    .c-nav::after {
+      content: ''; position: absolute; bottom: -1px; left: 0; right: 0; height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1) 40%, rgba(232,201,109,0.25) 50%, rgba(255,255,255,0.1) 60%, transparent);
+    }
+    .c-nav-back {
+      display: flex; align-items: center; gap: 8px;
+      font-family: var(--font-display); font-size: 9px; font-weight: 700;
+      letter-spacing: 2px; color: var(--muted);
+      text-decoration: none; transition: color 0.2s;
+    }
+    .c-nav-back:hover { color: var(--text); }
+    .c-nav-back svg { width: 14px; height: 14px; }
+    .c-nav-title {
+      font-family: var(--font-display); font-size: 13px; font-weight: 900;
+      letter-spacing: 5px; color: #fff;
+      text-shadow: 0 0 20px rgba(255,255,255,0.4), 0 0 40px rgba(255,255,255,0.1);
+    }
+    .c-nav-title span { color: var(--gold); text-shadow: 0 0 14px rgba(232,201,109,0.5); }
+    .c-nav-right { display: flex; gap: 4px; }
+    .c-nav-link {
+      font-family: var(--font-display); font-size: 8px; font-weight: 700;
+      letter-spacing: 2px; color: var(--muted); text-decoration: none;
+      padding: 5px 10px; border-radius: 4px; border: 1px solid transparent;
+      transition: color 0.2s, border-color 0.2s, background 0.2s;
+    }
+    .c-nav-link:hover { color: var(--text); border-color: var(--border); background: var(--surface); }
+
+    /* ── PAGE HEADER ─────────────────────────────────────── */
+    .c-page-header {
+      position: relative; z-index: 1;
+      padding: 36px 32px 24px;
+      text-align: center;
+    }
+    .c-page-title {
+      font-family: var(--font-display); font-size: 22px; font-weight: 900;
+      letter-spacing: 6px; color: #fff;
+      text-shadow: 0 0 30px rgba(255,255,255,0.25);
+      margin-bottom: 8px;
+    }
+    .c-page-subtitle {
+      font-size: 13px; color: var(--muted); letter-spacing: 0.3px;
+    }
+
+    /* ── SEARCH ──────────────────────────────────────────── */
+    .c-search-row {
+      position: relative; z-index: 1;
+      display: flex; align-items: center; justify-content: center; gap: 14px;
+      padding: 0 32px 20px;
+    }
+    .c-search-wrap {
+      position: relative; flex: 1; max-width: 420px;
+    }
+    .c-search-icon {
+      position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
+      color: var(--dim); pointer-events: none;
+      width: 15px; height: 15px;
+    }
+    .c-search {
+      width: 100%;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px 10px 36px;
+      font-family: var(--font-body); font-size: 13px; color: var(--text);
+      outline: none; transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .c-search::placeholder { color: var(--dim); }
+    .c-search:focus {
+      border-color: rgba(255,255,255,0.22);
+      box-shadow: 0 0 0 3px rgba(255,255,255,0.04);
+    }
+    .c-hero-count {
+      font-size: 11px; color: var(--dim); white-space: nowrap;
+      font-family: var(--font-display); letter-spacing: 1px;
+    }
+
+    /* ── HERO GRID ───────────────────────────────────────── */
+    .c-grid-outer {
+      position: relative; z-index: 1;
+      padding: 0 28px 40px;
+    }
+    .c-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(68px, 1fr));
+      gap: 4px;
+    }
+    .c-hero-card {
+      position: relative;
+      aspect-ratio: 1.35;
+      border-radius: 4px;
+      overflow: hidden;
+      cursor: pointer;
+      border: 1px solid transparent;
+      background: var(--bg2);
+      transition: transform 0.15s ease, border-color 0.15s, box-shadow 0.15s;
+      user-select: none;
+    }
+    .c-hero-card:hover {
+      transform: scale(1.1);
+      border-color: rgba(255,255,255,0.3);
+      z-index: 5;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.5);
+    }
+    .c-hero-card.active {
+      border-color: var(--gold);
+      box-shadow: 0 0 14px rgba(232,201,109,0.4);
+    }
+    .c-hero-card img {
+      width: 100%; height: 100%;
+      object-fit: cover; object-position: center 20%;
+      display: block; pointer-events: none;
+    }
+    .c-hero-card-name {
+      position: absolute; bottom: 0; left: 0; right: 0;
+      background: linear-gradient(transparent, rgba(0,0,0,0.85));
+      padding: 8px 3px 3px;
+      font-size: 6.5px; font-weight: 700; letter-spacing: 0.2px;
+      color: rgba(255,255,255,0.85); text-align: center;
+      line-height: 1.2;
+      opacity: 0; transition: opacity 0.15s;
+    }
+    .c-hero-card:hover .c-hero-card-name { opacity: 1; }
+
+    /* attr dot */
+    .c-attr-dot {
+      position: absolute; bottom: 3px; right: 3px;
+      width: 5px; height: 5px; border-radius: 50%;
+    }
+    .c-attr-dot.str { background: var(--str); box-shadow: 0 0 4px var(--str); }
+    .c-attr-dot.agi { background: var(--agi); box-shadow: 0 0 4px var(--agi); }
+    .c-attr-dot.int { background: var(--int); box-shadow: 0 0 4px var(--int); }
+    .c-attr-dot.all { background: var(--uni); box-shadow: 0 0 4px var(--uni); }
+
+    /* empty state */
+    .c-empty {
+      display: none; flex-direction: column; align-items: center; justify-content: center;
+      padding: 60px 20px; gap: 10px; text-align: center;
+      grid-column: 1 / -1;
+    }
+    .c-empty.show { display: flex; }
+    .c-empty-icon { font-size: 36px; opacity: 0.1; }
+    .c-empty-text { font-family: var(--font-display); font-size: 9px; letter-spacing: 3px; color: rgba(255,255,255,0.15); }
+
+    /* ── PAGE LOADING / ERROR ────────────────────────────── */
+    .c-page-state {
+      position: relative; z-index: 1;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      min-height: 300px; gap: 14px;
+    }
+    .c-dots { display: flex; gap: 7px; }
+    .c-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: rgba(255,255,255,0.2);
+      animation: dotPulse 1.4s ease-in-out infinite;
+    }
+    .c-dot:nth-child(2) { animation-delay: .2s; }
+    .c-dot:nth-child(3) { animation-delay: .4s; }
+    @keyframes dotPulse {
+      0%,100% { transform: scale(.6); background: rgba(255,255,255,.2); }
+      50%      { transform: scale(1);   background: rgba(255,255,255,.7); }
+    }
+    .c-load-text {
+      font-family: var(--font-display); font-size: 8px; letter-spacing: 3px;
+      color: rgba(255,255,255,.25);
+    }
+    .c-err-icon { font-size: 32px; opacity: .2; }
+    .c-err-text { font-size: 13px; color: var(--muted); max-width: 360px; text-align: center; }
+    .c-retry {
+      padding: 8px 20px; border-radius: 6px; cursor: pointer;
+      font-family: var(--font-display); font-size: 9px; letter-spacing: 2px; font-weight: 700;
+      background: var(--surface); border: 1px solid var(--border); color: var(--muted);
+      transition: color .2s, border-color .2s;
+    }
+    .c-retry:hover { color: var(--text); border-color: rgba(255,255,255,.2); }
+
+    /* ── COUNTER POPUP ───────────────────────────────────── */
+    .c-popup {
+      position: fixed;
+      z-index: 9999;
+      width: 310px;
+      background: rgba(5,5,12,0.97);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 12px;
+      backdrop-filter: blur(24px);
+      box-shadow: 0 12px 48px rgba(0,0,0,0.85), 0 0 0 1px rgba(255,255,255,0.04);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(6px) scale(0.97);
+      transition: opacity 0.18s ease, transform 0.18s ease;
+      overflow: hidden;
+    }
+    .c-popup.visible {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0) scale(1);
+    }
+
+    /* popup hero header */
+    .c-pop-head {
+      position: relative;
+      height: 80px;
+      overflow: hidden;
+    }
+    .c-pop-head-bg {
+      position: absolute; inset: 0;
+      background-size: cover; background-position: center 20%;
+      filter: blur(16px) brightness(0.3) saturate(1.2);
+      transform: scale(1.1);
+    }
+    .c-pop-head-img {
+      position: absolute; inset: 0;
+      width: 100%; height: 100%;
+      object-fit: cover; object-position: center 20%;
+    }
+    .c-pop-head-grad {
+      position: absolute; inset: 0;
+      background: linear-gradient(to right, transparent 40%, rgba(5,5,12,0.95) 100%),
+                  linear-gradient(to bottom, transparent 40%, rgba(5,5,12,0.8) 100%);
+    }
+    .c-pop-head-info {
+      position: absolute; bottom: 10px; left: 12px; right: 12px;
+    }
+    .c-pop-hero-name {
+      font-family: var(--font-display); font-size: 13px; font-weight: 700;
+      letter-spacing: 1px; color: #fff;
+      text-shadow: 0 2px 8px rgba(0,0,0,0.9);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .c-pop-hero-attr {
+      font-size: 10px; color: rgba(255,255,255,0.45); margin-top: 2px;
+      letter-spacing: 0.5px;
+    }
+
+    /* popup body */
+    .c-pop-body {
+      padding: 12px 14px 14px;
+    }
+    .c-pop-section-label {
+      font-family: var(--font-display); font-size: 7px; font-weight: 700;
+      letter-spacing: 3px; margin-bottom: 7px; text-transform: uppercase;
+    }
+    .c-pop-section-label.good { color: rgba(102,187,106,0.7); }
+    .c-pop-section-label.bad  { color: rgba(239,83,80,0.7); }
+    .c-pop-section + .c-pop-section { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); }
+
+    .c-matchup-row {
+      display: flex; align-items: center; gap: 8px;
+      padding: 3px 0;
+    }
+    .c-matchup-icon {
+      width: 38px; height: 21px;
+      border-radius: 3px;
+      object-fit: cover; object-position: center 20%;
+      flex-shrink: 0;
+      background: var(--bg3);
+    }
+    .c-matchup-name {
+      flex: 1;
+      font-size: 11px; color: rgba(255,255,255,0.75);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .c-matchup-wr {
+      font-family: var(--font-display); font-size: 10px; font-weight: 700;
+      letter-spacing: 0.5px; flex-shrink: 0; width: 40px; text-align: right;
+    }
+    .c-matchup-wr.good { color: var(--green); }
+    .c-matchup-wr.bad  { color: var(--red); }
+    .c-matchup-bar-wrap {
+      width: 40px; height: 3px; border-radius: 2px;
+      background: rgba(255,255,255,0.07); flex-shrink: 0; overflow: hidden;
+    }
+    .c-matchup-bar {
+      height: 100%; border-radius: 2px;
+      transition: width 0.4s ease;
+    }
+    .c-matchup-bar.good { background: var(--green); box-shadow: 0 0 4px rgba(102,187,106,0.5); }
+    .c-matchup-bar.bad  { background: var(--red);   box-shadow: 0 0 4px rgba(239,83,80,0.5); }
+
+    /* skeleton loader */
+    .c-skeleton {
+      border-radius: 3px;
+      background: linear-gradient(90deg,
+        rgba(255,255,255,0.04) 25%,
+        rgba(255,255,255,0.08) 50%,
+        rgba(255,255,255,0.04) 75%
+      );
+      background-size: 200% 100%;
+      animation: shimmer 1.5s infinite;
+    }
+    @keyframes shimmer {
+      0%   { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+    .c-skel-row {
+      display: flex; align-items: center; gap: 8px;
+      padding: 3px 0;
+    }
+
+    /* popup error */
+    .c-pop-error {
+      padding: 16px 14px;
+      font-size: 11px; color: rgba(239,83,80,0.75);
+      text-align: center;
+    }
+
+    /* ── RESPONSIVE ──────────────────────────────────────── */
+    @media (max-width: 600px) {
+      .c-page-header { padding: 24px 20px 16px; }
+      .c-page-title  { font-size: 16px; letter-spacing: 4px; }
+      .c-grid-outer  { padding: 0 12px 32px; }
+      .c-grid { grid-template-columns: repeat(auto-fill, minmax(56px, 1fr)); gap: 3px; }
+      .c-popup { width: 280px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav class="c-nav">
+    <a href="index.html" class="c-nav-back">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+        <path d="M19 12H5M12 5l-7 7 7 7"/>
+      </svg>
+      РУЛЕТКА
+    </a>
+    <div class="c-nav-title">КОНТР<span>ПИКИ</span></div>
+    <div class="c-nav-right">
+      <a href="buildlab.html" class="c-nav-link">BUILD LAB</a>
+      <a href="stats.html" class="c-nav-link">СТАТИСТИКА</a>
+    </div>
+  </nav>
+
+  <!-- PAGE HEADER -->
+  <div class="c-page-header" id="pageHeader" style="display:none">
+    <h1 class="c-page-title">АНАЛИЗ КОНТРПИКОВ</h1>
+    <p class="c-page-subtitle">Наведи на героя, чтобы увидеть против кого он выигрывает и проигрывает</p>
+  </div>
+
+  <!-- SEARCH -->
+  <div class="c-search-row" id="searchRow" style="display:none">
+    <div class="c-search-wrap">
+      <svg class="c-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+      </svg>
+      <input class="c-search" id="heroSearch" type="text" placeholder="Поиск героя..." autocomplete="off" spellcheck="false">
+    </div>
+    <span class="c-hero-count" id="heroCount"></span>
+  </div>
+
+  <!-- HERO GRID -->
+  <div class="c-grid-outer" id="gridOuter" style="display:none">
+    <div class="c-grid" id="heroGrid"></div>
+  </div>
+
+  <!-- PAGE LOADING STATE -->
+  <div class="c-page-state" id="loadingState">
+    <div class="c-dots">
+      <div class="c-dot"></div>
+      <div class="c-dot"></div>
+      <div class="c-dot"></div>
+    </div>
+    <div class="c-load-text">ЗАГРУЗКА ГЕРОЕВ...</div>
+  </div>
+
+  <!-- PAGE ERROR STATE -->
+  <div class="c-page-state hidden" id="errorState">
+    <div class="c-err-icon">⚠</div>
+    <div class="c-err-text">Не удалось загрузить список героев. Проверь подключение к интернету.</div>
+    <button class="c-retry" id="retryBtn">Повторить</button>
+  </div>
+
+  <!-- COUNTER POPUP -->
+  <div class="c-popup" id="counterPopup"></div>
+
+  <script>
+  'use strict';
+
+  // ── Constants ─────────────────────────────────────────────────────
+  const HERO_CDN   = 'https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/';
+  const API_BASE   = 'https://api.opendota.com/api';
+  const CACHE_TTL  = 24 * 60 * 60 * 1000; // 24 hours
+  const MIN_GAMES  = 200; // minimum games to include in matchup
+  const TOP_N      = 10;  // top N heroes in each section
+
+  // ── State ─────────────────────────────────────────────────────────
+  let heroList   = [];         // full hero list from OpenDota
+  const heroMap  = {};         // id -> hero object
+  const matchupCache = new Map(); // hero_id -> processed matchup array
+
+  let currentHeroId     = null; // currently hovered hero
+  let popupHideTimer    = null;
+  let popupHoverTimer   = null;
+
+  // ── DOM ───────────────────────────────────────────────────────────
+  const pageHeader  = document.getElementById('pageHeader');
+  const searchRow   = document.getElementById('searchRow');
+  const gridOuter   = document.getElementById('gridOuter');
+  const heroGrid    = document.getElementById('heroGrid');
+  const heroSearch  = document.getElementById('heroSearch');
+  const heroCountEl = document.getElementById('heroCount');
+  const loadingState = document.getElementById('loadingState');
+  const errorState  = document.getElementById('errorState');
+  const popup       = document.getElementById('counterPopup');
+
+  // ── Helpers ───────────────────────────────────────────────────────
+  function heroSlug(hero) {
+    return hero.name.replace('npc_dota_hero_', '');
+  }
+
+  function heroImgUrl(hero) {
+    return HERO_CDN + heroSlug(hero) + '.png';
+  }
+
+  function attrClass(attr) {
+    const map = { str:'str', agi:'agi', int:'int', all:'all' };
+    return map[attr] || 'all';
+  }
+
+  function attrLabel(attr) {
+    const map = { str:'Сила', agi:'Ловкость', int:'Интеллект', all:'Универсал' };
+    return map[attr] || attr;
+  }
+
+  function fmtWr(wr) {
+    return wr.toFixed(1) + '%';
+  }
+
+  // ── LocalStorage cache ────────────────────────────────────────────
+  function lsGet(key) {
+    try {
+      const raw = localStorage.getItem(key);
+      if (!raw) return null;
+      const { data, ts } = JSON.parse(raw);
+      if (Date.now() - ts > CACHE_TTL) { localStorage.removeItem(key); return null; }
+      return data;
+    } catch { return null; }
+  }
+
+  function lsSet(key, data) {
+    try { localStorage.setItem(key, JSON.stringify({ data, ts: Date.now() })); } catch {}
+  }
+
+  // ── Load hero list ────────────────────────────────────────────────
+  async function loadHeroes() {
+    const cached = lsGet('dota_heroes_v2');
+    if (cached) {
+      heroList = cached;
+      heroList.forEach(h => heroMap[h.id] = h);
+      return;
+    }
+    const res = await fetch(`${API_BASE}/heroes`);
+    if (!res.ok) throw new Error('heroes fetch failed');
+    heroList = await res.json();
+    heroList.forEach(h => heroMap[h.id] = h);
+    lsSet('dota_heroes_v2', heroList);
+  }
+
+  // ── Load matchups for one hero ────────────────────────────────────
+  async function loadMatchups(heroId) {
+    if (matchupCache.has(heroId)) return matchupCache.get(heroId);
+
+    const lsKey = `dota_matchup_v2_${heroId}`;
+    const cached = lsGet(lsKey);
+    if (cached) { matchupCache.set(heroId, cached); return cached; }
+
+    const res = await fetch(`${API_BASE}/heroes/${heroId}/matchups`);
+    if (!res.ok) throw new Error('matchup fetch failed');
+    const raw = await res.json();
+
+    const processed = raw
+      .filter(m => m.games_played >= MIN_GAMES && heroMap[m.hero_id])
+      .map(m => ({
+        hero_id:      m.hero_id,
+        games_played: m.games_played,
+        wins:         m.wins,
+        winrate:      (m.wins / m.games_played) * 100,
+      }));
+
+    matchupCache.set(heroId, processed);
+    lsSet(lsKey, processed);
+    return processed;
+  }
+
+  // ── Render hero grid ──────────────────────────────────────────────
+  function renderGrid(filter = '') {
+    const q = filter.toLowerCase().trim();
+    const filtered = q
+      ? heroList.filter(h => h.localized_name.toLowerCase().includes(q))
+      : heroList;
+
+    const sorted = [...filtered].sort((a, b) =>
+      a.localized_name.localeCompare(b.localized_name)
+    );
+
+    heroCountEl.textContent = sorted.length + ' героев';
+    heroGrid.innerHTML = '';
+
+    if (sorted.length === 0) {
+      const empty = document.createElement('div');
+      empty.className = 'c-empty show';
+      empty.innerHTML = `
+        <div class="c-empty-icon">◈</div>
+        <div class="c-empty-text">ГЕРОИ НЕ НАЙДЕНЫ</div>
+      `;
+      heroGrid.appendChild(empty);
+      return;
+    }
+
+    sorted.forEach(hero => {
+      const card = document.createElement('div');
+      card.className = 'c-hero-card';
+      card.dataset.heroId = hero.id;
+
+      const img = document.createElement('img');
+      img.src     = heroImgUrl(hero);
+      img.alt     = hero.localized_name;
+      img.loading = 'lazy';
+      img.onerror = () => { img.style.opacity = '0.12'; };
+
+      const nameEl = document.createElement('div');
+      nameEl.className   = 'c-hero-card-name';
+      nameEl.textContent = hero.localized_name;
+
+      const dot = document.createElement('div');
+      dot.className = `c-attr-dot ${attrClass(hero.primary_attr)}`;
+
+      card.appendChild(img);
+      card.appendChild(nameEl);
+      card.appendChild(dot);
+
+      // Desktop hover
+      card.addEventListener('mouseenter', e => onHeroEnter(hero, card));
+      card.addEventListener('mouseleave', onHeroLeave);
+
+      // Mobile tap
+      card.addEventListener('click', e => {
+        if (window.matchMedia('(hover: none)').matches) {
+          onHeroEnter(hero, card);
+        }
+      });
+
+      heroGrid.appendChild(card);
+    });
+  }
+
+  // ── Popup logic ───────────────────────────────────────────────────
+  function onHeroEnter(hero, cardEl) {
+    clearTimeout(popupHideTimer);
+    clearTimeout(popupHoverTimer);
+    currentHeroId = hero.id;
+
+    // Highlight card
+    document.querySelectorAll('.c-hero-card').forEach(c => c.classList.remove('active'));
+    cardEl.classList.add('active');
+
+    // Show popup with loading state immediately
+    renderPopupLoading(hero, cardEl);
+
+    // Fetch matchups
+    loadMatchups(hero.id)
+      .then(matchups => {
+        if (currentHeroId !== hero.id) return;
+        renderPopupContent(hero, matchups, cardEl);
+      })
+      .catch(() => {
+        if (currentHeroId !== hero.id) return;
+        renderPopupError();
+      });
+  }
+
+  function onHeroLeave() {
+    clearTimeout(popupHoverTimer);
+    popupHideTimer = setTimeout(() => {
+      hidePopup();
+      currentHeroId = null;
+      document.querySelectorAll('.c-hero-card').forEach(c => c.classList.remove('active'));
+    }, 120);
+  }
+
+  function showPopup(cardEl) {
+    popup.classList.add('visible');
+    positionPopup(cardEl);
+  }
+
+  function hidePopup() {
+    popup.classList.remove('visible');
+  }
+
+  function positionPopup(cardEl) {
+    const rect = cardEl.getBoundingClientRect();
+    const pw   = popup.offsetWidth  || 310;
+    const ph   = popup.offsetHeight || 400;
+    const vw   = window.innerWidth;
+    const vh   = window.innerHeight;
+    const GAP  = 10;
+
+    let left = rect.right + GAP;
+    let top  = rect.top;
+
+    // flip left if overflowing right
+    if (left + pw > vw - GAP) left = rect.left - pw - GAP;
+    // clamp horizontal
+    if (left < GAP) left = GAP;
+    if (left + pw > vw - GAP) left = (vw - pw) / 2;
+
+    // clamp vertical
+    if (top + ph > vh - GAP) top = vh - ph - GAP;
+    if (top < GAP) top = GAP;
+
+    popup.style.left = left + 'px';
+    popup.style.top  = top  + 'px';
+  }
+
+  function renderPopupLoading(hero, cardEl) {
+    const imgUrl = heroImgUrl(hero);
+    popup.innerHTML = `
+      <div class="c-pop-head">
+        <div class="c-pop-head-bg" style="background-image:url('${imgUrl}')"></div>
+        <img class="c-pop-head-img" src="${imgUrl}" alt="${escHtml(hero.localized_name)}" onerror="this.style.opacity='.1'">
+        <div class="c-pop-head-grad"></div>
+        <div class="c-pop-head-info">
+          <div class="c-pop-hero-name">${escHtml(hero.localized_name)}</div>
+          <div class="c-pop-hero-attr">${attrLabel(hero.primary_attr)}</div>
+        </div>
+      </div>
+      <div class="c-pop-body">
+        ${skeletonSection('ВЫИГРЫВАЕТ ПРОТИВ', 'good')}
+        ${skeletonSection('ПРОИГРЫВАЕТ ПРОТИВ', 'bad')}
+      </div>
+    `;
+    showPopup(cardEl);
+    // Reposition after render since size changed
+    requestAnimationFrame(() => positionPopup(cardEl));
+  }
+
+  function skeletonSection(label, cls) {
+    const rows = Array(5).fill(0).map((_, i) => `
+      <div class="c-skel-row">
+        <div class="c-skeleton" style="width:38px;height:21px;border-radius:3px"></div>
+        <div class="c-skeleton" style="height:9px;flex:1;border-radius:3px;opacity:${0.7 - i*0.1}"></div>
+        <div class="c-skeleton" style="width:32px;height:9px;border-radius:3px"></div>
+      </div>
+    `).join('');
+    return `
+      <div class="c-pop-section">
+        <div class="c-pop-section-label ${cls}">${label}</div>
+        ${rows}
+      </div>
+    `;
+  }
+
+  function renderPopupContent(hero, matchups, cardEl) {
+    const sorted     = [...matchups].sort((a, b) => b.winrate - a.winrate);
+    const goodVs     = sorted.slice(0, TOP_N);
+    const badVs      = [...matchups].sort((a, b) => a.winrate - b.winrate).slice(0, TOP_N);
+    const imgUrl     = heroImgUrl(hero);
+
+    popup.innerHTML = `
+      <div class="c-pop-head">
+        <div class="c-pop-head-bg" style="background-image:url('${imgUrl}')"></div>
+        <img class="c-pop-head-img" src="${imgUrl}" alt="${escHtml(hero.localized_name)}" onerror="this.style.opacity='.1'">
+        <div class="c-pop-head-grad"></div>
+        <div class="c-pop-head-info">
+          <div class="c-pop-hero-name">${escHtml(hero.localized_name)}</div>
+          <div class="c-pop-hero-attr">${attrLabel(hero.primary_attr)}</div>
+        </div>
+      </div>
+      <div class="c-pop-body">
+        <div class="c-pop-section">
+          <div class="c-pop-section-label good">▲ ВЫИГРЫВАЕТ ПРОТИВ</div>
+          ${goodVs.map(m => matchupRow(m, 'good')).join('')}
+        </div>
+        <div class="c-pop-section">
+          <div class="c-pop-section-label bad">▼ ПРОИГРЫВАЕТ ПРОТИВ</div>
+          ${badVs.map(m => matchupRow(m, 'bad')).join('')}
+        </div>
+      </div>
+    `;
+
+    positionPopup(cardEl);
+  }
+
+  function matchupRow(m, cls) {
+    const opponent = heroMap[m.hero_id];
+    if (!opponent) return '';
+    const imgUrl = heroImgUrl(opponent);
+    const barW   = cls === 'good'
+      ? Math.round((m.winrate - 50) / 20 * 100)   // 50-70% → 0-100%
+      : Math.round((50 - m.winrate) / 20 * 100);  // 30-50% → 100-0%
+    const barPct = Math.min(100, Math.max(5, barW));
+
+    return `
+      <div class="c-matchup-row">
+        <img class="c-matchup-icon" src="${imgUrl}" alt="${escHtml(opponent.localized_name)}"
+             onerror="this.style.opacity='.1'">
+        <span class="c-matchup-name">${escHtml(opponent.localized_name)}</span>
+        <span class="c-matchup-wr ${cls}">${fmtWr(m.winrate)}</span>
+        <div class="c-matchup-bar-wrap">
+          <div class="c-matchup-bar ${cls}" style="width:${barPct}%"></div>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderPopupError() {
+    const prev = popup.querySelector('.c-pop-head');
+    const head = prev ? prev.outerHTML : '';
+    popup.innerHTML = head + `<div class="c-pop-error">⚠ Не удалось загрузить данные. Попробуй позже.</div>`;
+  }
+
+  function escHtml(s) {
+    return String(s)
+      .replace(/&/g,'&amp;').replace(/</g,'&lt;')
+      .replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  // ── Search ────────────────────────────────────────────────────────
+  heroSearch.addEventListener('input', () => {
+    renderGrid(heroSearch.value);
+    hidePopup();
+    currentHeroId = null;
+  });
+
+  // ── Retry ─────────────────────────────────────────────────────────
+  document.getElementById('retryBtn').addEventListener('click', init);
+
+  // Close popup on outside click (mobile)
+  document.addEventListener('click', e => {
+    if (!e.target.closest('.c-hero-card') && !e.target.closest('.c-popup')) {
+      hidePopup();
+      currentHeroId = null;
+      document.querySelectorAll('.c-hero-card').forEach(c => c.classList.remove('active'));
+    }
+  });
+
+  // Close popup on scroll
+  window.addEventListener('scroll', () => hidePopup(), { passive: true });
+
+  // ── Init ──────────────────────────────────────────────────────────
+  async function init() {
+    loadingState.classList.remove('hidden');
+    errorState.classList.add('hidden');
+    pageHeader.style.display = 'none';
+    searchRow.style.display  = 'none';
+    gridOuter.style.display  = 'none';
+
+    try {
+      await loadHeroes();
+      loadingState.classList.add('hidden');
+      pageHeader.style.display = '';
+      searchRow.style.display  = '';
+      gridOuter.style.display  = '';
+      renderGrid();
+    } catch (err) {
+      loadingState.classList.add('hidden');
+      errorState.classList.remove('hidden');
+    }
+  }
+
+  init();
+  </script>
+</body>
+</html>
